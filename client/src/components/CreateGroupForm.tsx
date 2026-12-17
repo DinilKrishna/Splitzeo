@@ -49,7 +49,7 @@ export function CreateGroupForm({ onCreated }: { onCreated: (group: Group) => vo
           className={inputCls}
           value={name}
           maxLength={60}
-          placeholder="e.g. Goa trip"
+          placeholder="e.g. Trip"
           onChange={(e) => setName(e.target.value)}
         />
       </div>

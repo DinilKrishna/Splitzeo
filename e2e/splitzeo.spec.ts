@@ -30,7 +30,7 @@ async function savePaid(page: Page, member: string) {
 
 test('creates a group with three members and lands on the group page', async ({ page }) => {
   await page.goto('/');
-  await page.getByLabel('Group name').fill('Goa trip');
+  await page.getByLabel('Group name').fill('Trip');
   await page.getByLabel('Member 1 name').fill('Asha');
   await page.getByRole('button', { name: 'Add member' }).click();
   await page.getByLabel('Member 2 name').fill('Ben');
@@ -38,7 +38,7 @@ test('creates a group with three members and lands on the group page', async ({ 
   await page.getByLabel('Member 3 name').fill('Chai');
   await page.getByRole('button', { name: 'Create group' }).click();
   await expect(page).toHaveURL(/\/g\/[\w-]+$/);
-  await expect(page.getByRole('heading', { name: 'Goa trip' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Trip' })).toBeVisible();
   await expect(page.getByText(/No expenses yet/)).toBeVisible();
 });
 

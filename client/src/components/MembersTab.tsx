@@ -163,7 +163,7 @@ export function MembersTab({ group }: { group: Group }) {
             className={inputCls}
             value={newName}
             maxLength={40}
-            placeholder="Add a member, e.g. Priya"
+            placeholder="Add a member"
             onChange={(e) => setNewName(e.target.value)}
           />
           <button type="submit" className={`${btnPrimary} shrink-0`} disabled={add.isPending}>

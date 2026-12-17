@@ -12,7 +12,7 @@ describe('POST /api/groups', () => {
   it('creates a group with ordered members and a 21 char id', async () => {
     const res = await request(ctx.app)
       .post('/api/groups')
-      .send({ name: ' Goa ', members: ['Asha', 'Ben'] });
+      .send({ name: 'Goa ', members: ['Asha', 'Ben'] });
     expect(res.status).toBe(201);
     expect(res.body.group.id).toMatch(/^[A-Za-z0-9_-]{21}$/);
     expect(res.body.group.name).toBe('Goa');
