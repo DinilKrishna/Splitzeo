@@ -3,7 +3,7 @@ import { createGroupInput } from '@splitzeo/shared';
 import type { Group } from '@splitzeo/shared';
 import { useCreateGroup } from '../api/hooks';
 import { ApiError } from '../api/client';
-import { btnPrimary, btnSecondary, errorText, inputCls } from './ui';
+import { addTile, btnPrimary, btnSecondary, errorText, inputCls } from './ui';
 
 export function CreateGroupForm({ onCreated }: { onCreated: (group: Group) => void }) {
   const [name, setName] = useState('');
@@ -41,12 +41,12 @@ export function CreateGroupForm({ onCreated }: { onCreated: (group: Group) => vo
   return (
     <form onSubmit={submit} noValidate className="space-y-4">
       <div>
-        <label htmlFor="group-name" className="block text-sm font-medium">
+        <label htmlFor="group-name" className="mb-1 block text-sm font-semibold text-espresso">
           Group name
         </label>
         <input
           id="group-name"
-          className={`${inputCls} mt-1`}
+          className={inputCls}
           value={name}
           maxLength={60}
           placeholder="e.g. Goa trip"
@@ -54,8 +54,8 @@ export function CreateGroupForm({ onCreated }: { onCreated: (group: Group) => vo
         />
       </div>
       <fieldset>
-        <legend className="text-sm font-medium">Members</legend>
-        <ul className="mt-1 space-y-2">
+        <legend className="mb-1 text-sm font-semibold text-espresso">Members</legend>
+        <ul className="space-y-2">
           {rows.map((row, i) => (
             <li key={row.key} className="flex gap-2">
               <input
@@ -63,31 +63,31 @@ export function CreateGroupForm({ onCreated }: { onCreated: (group: Group) => vo
                 className={inputCls}
                 value={row.value}
                 maxLength={40}
-                placeholder={`Member ${i + 1}`}
+                placeholder="Member name"
                 onChange={(e) => setRow(row.key, e.target.value)}
               />
               <button
                 type="button"
-                className={`${btnSecondary} shrink-0`}
+                className={`${btnSecondary} size-11 shrink-0 !px-0 text-lg`}
                 disabled={rows.length === 1}
                 aria-label={`Remove member ${i + 1}`}
                 onClick={() => setRows((r) => r.filter((x) => x.key !== row.key))}
               >
-                Remove
+                <span aria-hidden="true">&times;</span>
               </button>
             </li>
           ))}
         </ul>
         <button
           type="button"
-          className={`${btnSecondary} mt-2`}
+          className={`${addTile} mt-2`}
           disabled={rows.length >= 30}
           onClick={() => {
             setRows((r) => [...r, { key: nextKey, value: '' }]);
             setNextKey((k) => k + 1);
           }}
         >
-          Add member
+          <span aria-hidden="true">+</span> Add member
         </button>
       </fieldset>
       {error && (

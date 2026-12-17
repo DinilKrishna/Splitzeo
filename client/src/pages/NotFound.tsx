@@ -11,7 +11,7 @@ export function NotFound({
 }) {
   return (
     <Page>
-      <main className="p-6 text-center">
+      <main className="mx-auto max-w-md rounded-3xl bg-surface p-8 text-center shadow-md">
         <h1 className="text-2xl font-bold">{title}</h1>
         <p className="mt-2 text-muted">
           {message ?? 'The page you are looking for does not exist.'}

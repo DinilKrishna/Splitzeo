@@ -37,11 +37,11 @@ export function ExpensesTab({ group }: { group: Group }) {
   };
 
   return (
-    <div className="p-3">
-      <Link to={`/g/${group.id}/expenses/new`} className={`${btnPrimary} w-full`}>
+    <div className="space-y-4">
+      <Link to={`/g/${group.id}/expenses/new`} className={`${btnPrimary} w-full sm:w-auto`}>
         Add expense
       </Link>
-      <div role="group" aria-label="Filter expenses" className="mt-3 grid grid-cols-3 gap-2">
+      <div role="group" aria-label="Filter expenses" className="grid grid-cols-3 gap-2 sm:gap-3">
         {FILTERS.map((f) => (
           <button
             key={f.id}
@@ -60,9 +60,11 @@ export function ExpensesTab({ group }: { group: Group }) {
         ))}
       </div>
       {visible.length === 0 ? (
-        <p className="p-6 text-center text-muted">{EMPTY[filter]}</p>
+        <p className="rounded-3xl bg-surface p-8 text-center text-muted shadow-md">
+          {EMPTY[filter]}
+        </p>
       ) : (
-        <ul className="mt-3 space-y-2">
+        <ul className="grid gap-3 md:grid-cols-2">
           {visible.map((e) => {
             const settled = expenseStatus(e) === 'PAID';
             const { paid, total } = paidCount(e);
@@ -70,7 +72,7 @@ export function ExpensesTab({ group }: { group: Group }) {
               <li key={e.id}>
                 <Link
                   to={`/g/${group.id}/expenses/${e.id}`}
-                  className="flex min-h-11 items-center gap-3 rounded-2xl bg-page p-3 transition-colors hover:bg-tint"
+                  className="flex min-h-11 items-center gap-3 rounded-3xl bg-surface p-4 shadow-md transition-colors hover:bg-tint"
                 >
                   <span className="min-w-0 flex-1">
                     <span className="block break-words font-semibold text-espresso">{e.title}</span>

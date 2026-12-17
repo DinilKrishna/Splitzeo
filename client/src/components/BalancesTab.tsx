@@ -7,6 +7,7 @@ import {
   type Group,
 } from '@splitzeo/shared';
 import { formatRs } from '../lib/format';
+import { section } from './ui';
 
 function netText(p: number): string {
   if (p > 0) return `+${formatRs(p)} owed`;
@@ -34,8 +35,8 @@ export function BalancesTab({ group }: { group: Group }) {
   const name = (id: string) => names.get(id) ?? 'Unknown';
 
   return (
-    <div className="space-y-4 p-4">
-      <section aria-labelledby="settle-h" className="rounded-3xl bg-surface p-4 shadow-md">
+    <div className="grid gap-4 lg:grid-cols-2">
+      <section aria-labelledby="settle-h" className={section}>
         <h2 id="settle-h" className="font-semibold">
           Settle up
         </h2>
@@ -53,7 +54,14 @@ export function BalancesTab({ group }: { group: Group }) {
         )}
       </section>
 
-      <section aria-labelledby="members-h">
+      <section aria-labelledby="totals-h" className="rounded-3xl bg-tint p-4 sm:p-6">
+        <h2 id="totals-h" className="font-semibold">
+          Group totals
+        </h2>
+        <p className="mt-1">Total spent: {formatRs(groupTotals.all)}</p>
+        <p>Unpaid outstanding: {formatRs(groupTotals.unpaidOutstanding)}</p>
+      </section>
+      <section aria-labelledby="members-h" className={`${section} lg:col-span-2`}>
         <h2 id="members-h" className="mb-1 font-semibold">
           Members
         </h2>
@@ -92,14 +100,6 @@ export function BalancesTab({ group }: { group: Group }) {
         <p className="mt-2 text-sm text-muted">
           Net counts only unpaid shares. Shares marked paid are already settled.
         </p>
-      </section>
-
-      <section aria-labelledby="totals-h" className="rounded-3xl bg-tint p-4">
-        <h2 id="totals-h" className="font-semibold">
-          Group totals
-        </h2>
-        <p className="mt-1">Total spent: {formatRs(groupTotals.all)}</p>
-        <p>Unpaid outstanding: {formatRs(groupTotals.unpaidOutstanding)}</p>
       </section>
     </div>
   );

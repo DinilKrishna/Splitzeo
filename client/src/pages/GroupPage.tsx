@@ -1,14 +1,14 @@
 import { useState } from 'react';
-import { Link, useParams, useSearchParams } from 'react-router-dom';
+import { useParams, useSearchParams } from 'react-router-dom';
 import { useGroup } from '../api/hooks';
 import { ApiError } from '../api/client';
-import { Page } from '../components/Layout';
+import { Page, PageTitle } from '../components/Layout';
 import { ShareDialog } from '../components/ShareDialog';
 import { ExpensesTab } from '../components/ExpensesTab';
 import { BalancesTab } from '../components/BalancesTab';
 import { MembersTab } from '../components/MembersTab';
 import { NotFound } from './NotFound';
-import { btnPrimary, btnSecondary, iconLink } from '../components/ui';
+import { btnPrimary, btnSecondary } from '../components/ui';
 
 const TABS = [
   { id: 'expenses', label: 'Expenses' },
@@ -61,40 +61,36 @@ export function GroupPage() {
   }
 
   return (
-    <Page>
-      <header className="sticky top-0 z-10 bg-surface/95 backdrop-blur sm:rounded-t-3xl">
-        <div className="flex items-center gap-2 p-3">
-          <Link to="/" aria-label="Home" className={iconLink}>
-            <span aria-hidden="true">&larr;</span>
-          </Link>
-          <h1 className="flex-1 break-words text-lg font-bold">{group.name}</h1>
-          <button type="button" className={btnSecondary} onClick={() => setSharing(true)}>
-            Share
+    <Page
+      actions={
+        <button type="button" className={btnSecondary} onClick={() => setSharing(true)}>
+          Share
+        </button>
+      }
+    >
+      <PageTitle>{group.name}</PageTitle>
+      <div
+        role="tablist"
+        aria-label="Group sections"
+        className="mb-4 flex gap-1 rounded-full bg-tint p-1 sm:max-w-md"
+      >
+        {TABS.map((t) => (
+          <button
+            key={t.id}
+            type="button"
+            role="tab"
+            id={`tab-${t.id}`}
+            aria-selected={tab === t.id}
+            aria-controls="tab-panel"
+            onClick={() => setParams({ tab: t.id }, { replace: true })}
+            className={`min-h-11 flex-1 rounded-full text-sm font-semibold transition-colors ${
+              tab === t.id ? 'bg-surface text-espresso shadow-sm' : 'text-muted hover:bg-peach/50'
+            }`}
+          >
+            {t.label}
           </button>
-        </div>
-        <div
-          role="tablist"
-          aria-label="Group sections"
-          className="mx-3 mb-3 flex gap-1 rounded-full bg-tint p-1"
-        >
-          {TABS.map((t) => (
-            <button
-              key={t.id}
-              type="button"
-              role="tab"
-              id={`tab-${t.id}`}
-              aria-selected={tab === t.id}
-              aria-controls="tab-panel"
-              onClick={() => setParams({ tab: t.id }, { replace: true })}
-              className={`min-h-11 flex-1 rounded-full text-sm font-semibold transition-colors ${
-                tab === t.id ? 'bg-surface text-espresso shadow-sm' : 'text-muted hover:bg-peach/50'
-              }`}
-            >
-              {t.label}
-            </button>
-          ))}
-        </div>
-      </header>
+        ))}
+      </div>
       <main id="tab-panel" role="tabpanel" aria-labelledby={`tab-${tab}`}>
         {tab === 'members' ? (
           <MembersTab group={group} />

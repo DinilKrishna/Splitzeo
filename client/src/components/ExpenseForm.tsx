@@ -220,76 +220,80 @@ export function ExpenseForm({ group, expense }: { group: Group; expense?: Expens
   const back = expense ? `/g/${group.id}/expenses/${expense.id}` : `/g/${group.id}`;
 
   return (
-    <form onSubmit={submit} noValidate className="space-y-4 p-4">
-      <div>
-        <label htmlFor="exp-title" className="mb-1 block text-sm font-semibold">
-          Title
-        </label>
-        <input
-          id="exp-title"
-          className={inputCls}
-          value={title}
-          maxLength={100}
-          onChange={(e) => setTitle(e.target.value)}
-          aria-describedby="exp-title-err"
-        />
-        <FieldError id="exp-title-err" text={serverErrors.title} />
-      </div>
-
-      <div>
-        <label htmlFor="exp-amount" className="mb-1 block text-sm font-semibold">
-          Amount
-        </label>
-        <div className="flex items-center gap-2">
-          <span aria-hidden="true" className="font-semibold text-cocoa">
-            Rs
-          </span>
+    <form onSubmit={submit} noValidate className="space-y-5">
+      <div className="grid gap-4 sm:grid-cols-2">
+        <div>
+          <label htmlFor="exp-title" className="mb-1 block text-sm font-semibold">
+            Title
+          </label>
           <input
-            id="exp-amount"
+            id="exp-title"
             className={inputCls}
-            inputMode="decimal"
-            autoComplete="off"
-            placeholder="0.00"
-            value={amount}
-            onChange={(e) => setAmount(e.target.value)}
-            aria-invalid={amountError ? true : undefined}
-            aria-describedby="exp-amount-err"
+            value={title}
+            maxLength={100}
+            onChange={(e) => setTitle(e.target.value)}
+            aria-describedby="exp-title-err"
           />
+          <FieldError id="exp-title-err" text={serverErrors.title} />
         </div>
-        <FieldError id="exp-amount-err" text={amountError ?? serverErrors.amount} />
+
+        <div>
+          <label htmlFor="exp-amount" className="mb-1 block text-sm font-semibold">
+            Amount
+          </label>
+          <div className="flex items-center gap-2">
+            <span aria-hidden="true" className="font-semibold text-cocoa">
+              Rs
+            </span>
+            <input
+              id="exp-amount"
+              className={inputCls}
+              inputMode="decimal"
+              autoComplete="off"
+              placeholder="0.00"
+              value={amount}
+              onChange={(e) => setAmount(e.target.value)}
+              aria-invalid={amountError ? true : undefined}
+              aria-describedby="exp-amount-err"
+            />
+          </div>
+          <FieldError id="exp-amount-err" text={amountError ?? serverErrors.amount} />
+        </div>
       </div>
 
-      <div>
-        <label htmlFor="exp-payer" className="mb-1 block text-sm font-semibold">
-          Paid by
-        </label>
-        <select
-          id="exp-payer"
-          className={inputCls}
-          value={payerId}
-          onChange={(e) => setPayerId(e.target.value)}
-        >
-          {members.map((m) => (
-            <option key={m.id} value={m.id}>
-              {m.name}
-            </option>
-          ))}
-        </select>
-        <FieldError id="exp-payer-err" text={serverErrors.payer} />
-      </div>
+      <div className="grid gap-4 sm:grid-cols-2">
+        <div>
+          <label htmlFor="exp-payer" className="mb-1 block text-sm font-semibold">
+            Paid by
+          </label>
+          <select
+            id="exp-payer"
+            className={inputCls}
+            value={payerId}
+            onChange={(e) => setPayerId(e.target.value)}
+          >
+            {members.map((m) => (
+              <option key={m.id} value={m.id}>
+                {m.name}
+              </option>
+            ))}
+          </select>
+          <FieldError id="exp-payer-err" text={serverErrors.payer} />
+        </div>
 
-      <div>
-        <label htmlFor="exp-date" className="mb-1 block text-sm font-semibold">
-          Date
-        </label>
-        <input
-          id="exp-date"
-          type="date"
-          className={inputCls}
-          value={date}
-          onChange={(e) => setDate(e.target.value)}
-        />
-        <FieldError id="exp-date-err" text={serverErrors.date} />
+        <div>
+          <label htmlFor="exp-date" className="mb-1 block text-sm font-semibold">
+            Date
+          </label>
+          <input
+            id="exp-date"
+            type="date"
+            className={inputCls}
+            value={date}
+            onChange={(e) => setDate(e.target.value)}
+          />
+          <FieldError id="exp-date-err" text={serverErrors.date} />
+        </div>
       </div>
 
       <div>

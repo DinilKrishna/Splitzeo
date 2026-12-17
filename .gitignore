@@ -11,3 +11,9 @@ build/
 .idea/
 .vscode/
 .DS_Store
+*.db
+*.db-journal
+.avengers/
+playwright-report
+test-results
+.neon

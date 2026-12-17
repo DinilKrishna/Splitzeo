@@ -1,8 +1,8 @@
 import { Link, useParams } from 'react-router-dom';
 import { ExpenseForm } from '../components/ExpenseForm';
 import { GroupGate } from '../components/GroupGate';
-import { Page } from '../components/Layout';
-import { iconLink } from '../components/ui';
+import { Page, PageTitle } from '../components/Layout';
+import { iconLink, section } from '../components/ui';
 import { NotFound } from './NotFound';
 
 export function ExpenseFormPage({ mode }: { mode: 'new' | 'edit' }) {
@@ -22,18 +22,21 @@ export function ExpenseFormPage({ mode }: { mode: 'new' | 'edit' }) {
         }
         return (
           <Page>
-            <header className="flex items-center gap-2 p-3">
-              <Link to={`/g/${group.id}`} aria-label="Back to group" className={iconLink}>
-                <span aria-hidden="true">&larr;</span>
-              </Link>
-              <h1 className="flex-1 text-lg font-bold">
-                {expense ? 'Edit expense' : 'New expense'}
-              </h1>
-            </header>
+            <PageTitle
+              back={
+                <Link to={`/g/${group.id}`} aria-label="Back to group" className={iconLink}>
+                  <span aria-hidden="true">&larr;</span>
+                </Link>
+              }
+            >
+              {expense ? 'Edit expense' : 'New expense'}
+            </PageTitle>
             {group.members.length === 0 ? (
-              <p className="p-6 text-muted">Add a member to the group before adding expenses.</p>
+              <p className="rounded-3xl bg-surface p-6 text-muted shadow-md">
+                Add a member to the group before adding expenses.
+              </p>
             ) : (
-              <main>
+              <main className={`${section} mx-auto max-w-3xl`}>
                 <ExpenseForm group={group} expense={expense} />
               </main>
             )}

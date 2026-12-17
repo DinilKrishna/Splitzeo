@@ -190,3 +190,16 @@ cocoa/white 8.2, white/cocoa-hover 10.5, cocoa/peach 6.3, cocoa/peach-hover 5.7,
 - Fix round 2 (after browser QA): sub-tab text 12px, disabled text contrast, Advanced form row alignment, Share dialog focus management.
 - Known deviation: paid-revert error is an inline role=alert, not a toast (SPEC says toast).
 - Spec note: the 334/333/333 example in SPEC.md means 1000 paise (Rs 10); Rs 1000 shows as 333.34/333.33/333.33.
+
+## UI polish
+
+### Done
+
+- Sticky navbar on every page (`Layout.tsx`: logo mark, brand, Home link, page actions such as Share); content in a `max-w-6xl` container with `px-4 sm:px-6 lg:px-8`; `PageTitle` replaces document-style headers.
+- Wider layouts: Home is a two-column grid (recent groups + create form) on desktop; expense rows, balances cards and the detail page use grids; expense form fields are paired in a card.
+- Shared `ui.ts` strings (`section` card, `addTile`, `btnSm`); placeholders added ("Member name", "Add a member, e.g. Priya"); add-member is a dashed "+ Add member" tile on Create group and a compact input + "+ Add" row in the Members tab; create-group remove is a compact icon button (aria-label unchanged).
+- Paid checkbox on the expense detail page no longer saves instantly: ticking or unticking shows Save and Cancel beside the box. Save sends the PUT, then shows "Saved" briefly; on error the pending state is kept and an inline `role="alert"` message appears. The counter and outstanding total show the saved state until Save (simplest reliable option).
+
+### Tests
+
+- Client tests updated for the Save flow (pending tick, Cancel, Save persists, Save error) ; e2e paid tests click Save and wait for the response.

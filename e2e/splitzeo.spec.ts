@@ -22,6 +22,12 @@ async function addEqualExpense(page: Page, groupId: string, title: string, amoun
   await expect(page.getByRole('link', { name: new RegExp(title) })).toBeVisible();
 }
 
+async function savePaid(page: Page, member: string) {
+  const saved = page.waitForResponse((r) => r.url().endsWith('/paid') && r.status() === 200);
+  await page.getByRole('button', { name: `Save ${member}` }).click();
+  await saved;
+}
+
 test('creates a group with three members and lands on the group page', async ({ page }) => {
   await page.goto('/');
   await page.getByLabel('Group name').fill('Goa trip');
@@ -83,10 +89,8 @@ test('ticking a paid checkbox updates the counter and the balances', async ({ pa
   await addEqualExpense(page, group.id, 'Hotel', '1000');
   await page.getByRole('link', { name: /Hotel/ }).click();
   await expect(page.getByText('0 of 2 paid · Rs 666.66 outstanding')).toBeVisible();
-  // Wait for the server to save the tick before reloading; the UI updates optimistically first.
-  const saved = page.waitForResponse((r) => r.request().method() === 'PUT' && r.url().includes('/paid'));
   await page.getByRole('checkbox', { name: 'Ben paid Asha' }).click();
-  expect((await saved).status()).toBe(200);
+  await savePaid(page, 'Ben');
   await expect(page.getByText('1 of 2 paid · Rs 333.33 outstanding')).toBeVisible();
 
   await page.goto(`/g/${group.id}?tab=balances`);
@@ -100,6 +104,7 @@ test('editing an expense previews which paid shares reset', async ({ page, reque
   await addEqualExpense(page, group.id, 'Hotel', '1000');
   await page.getByRole('link', { name: /Hotel/ }).click();
   await page.getByRole('checkbox', { name: 'Ben paid Asha' }).click();
+  await savePaid(page, 'Ben');
   await expect(page.getByText(/1 of 2 paid/)).toBeVisible();
   await page.getByRole('link', { name: 'Edit' }).click();
   await expect(page.getByText('No paid shares will be reset.')).toBeVisible();

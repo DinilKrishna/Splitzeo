@@ -16,3 +16,7 @@ export const alertDanger = 'rounded-2xl bg-danger-bg p-3 text-sm font-medium tex
 export const card = 'rounded-3xl bg-surface p-4 shadow-md';
 export const iconLink =
   'flex min-h-11 min-w-11 items-center justify-center rounded-full text-xl text-cocoa hover:bg-tint';
+export const btnSm = 'min-h-11 px-4 text-sm';
+export const section = 'rounded-3xl bg-surface p-4 shadow-md sm:p-6';
+export const addTile =
+  'flex min-h-11 w-full items-center justify-center gap-1 rounded-2xl bg-tint px-4 text-sm font-semibold text-cocoa outline-2 -outline-offset-2 outline-dashed outline-mocha hover:bg-peach/60 disabled:cursor-not-allowed disabled:bg-disabled-bg disabled:text-disabled-fg disabled:outline-transparent';

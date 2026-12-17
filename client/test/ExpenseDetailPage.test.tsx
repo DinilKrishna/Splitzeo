@@ -1,6 +1,6 @@
 import '@testing-library/jest-dom/vitest';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { screen, waitFor } from '@testing-library/react';
+import { screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { Route, Routes } from 'react-router-dom';
 import { ExpenseDetailPage } from '../src/pages/ExpenseDetailPage';
@@ -27,25 +27,47 @@ describe('ExpenseDetailPage', () => {
     expect(screen.getByText('0 of 1 paid · Rs 5.00 outstanding')).toBeInTheDocument();
   });
 
-  it('flips the checkbox optimistically', async () => {
+  it('shows a pending tick with Save and Cancel, and keeps the saved counter', async () => {
+    const fetchMock = vi.fn().mockResolvedValue(jsonResponse(200, { group: makeGroup() }));
+    vi.stubGlobal('fetch', fetchMock);
+    const user = userEvent.setup();
+    renderDetail();
+    const box = await screen.findByRole('checkbox', { name: 'Ben paid Asha' });
+    expect(screen.queryByRole('button', { name: 'Save Ben' })).not.toBeInTheDocument();
+    await user.click(box);
+    expect(box).toBeChecked();
+    expect(screen.getByRole('button', { name: 'Save Ben' })).toBeInTheDocument();
+    expect(screen.getByText('0 of 1 paid · Rs 5.00 outstanding')).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Cancel Ben' }));
+    expect(box).not.toBeChecked();
+    expect(screen.queryByRole('button', { name: 'Save Ben' })).not.toBeInTheDocument();
+    expect(fetchMock.mock.calls.some(([, init]) => (init as RequestInit)?.method === 'PUT')).toBe(
+      false,
+    );
+  });
+
+  it('persists the change when Save is clicked', async () => {
     const group = makeGroup();
-    let release: (r: Response) => void = () => undefined;
-    const fetchMock = vi.fn((url: string, init?: RequestInit) => {
-      if (init?.method === 'PUT') return new Promise<Response>((res) => (release = res));
-      return Promise.resolve(jsonResponse(200, { group }));
-    });
+    const fetchMock = vi.fn((url: string, init?: RequestInit) =>
+      Promise.resolve(
+        init?.method === 'PUT'
+          ? jsonResponse(200, { expense: group.expenses[0] })
+          : jsonResponse(200, { group }),
+      ),
+    );
     vi.stubGlobal('fetch', fetchMock);
     const user = userEvent.setup();
     renderDetail();
     await user.click(await screen.findByRole('checkbox', { name: 'Ben paid Asha' }));
-    await waitFor(() =>
-      expect(screen.getByRole('checkbox', { name: 'Ben paid Asha' })).toBeChecked(),
-    );
-    expect(screen.getByText('1 of 1 paid · Rs 0.00 outstanding')).toBeInTheDocument();
-    release(jsonResponse(200, { expense: group.expenses[0] }));
+    await user.click(screen.getByRole('button', { name: 'Save Ben' }));
+    expect(await screen.findByText('Saved')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Save Ben' })).not.toBeInTheDocument();
+    const put = fetchMock.mock.calls.find(([, init]) => (init as RequestInit)?.method === 'PUT');
+    expect(put?.[0]).toBe('/api/groups/grp1/expenses/e1/shares/m2/paid');
+    expect(JSON.parse((put?.[1] as RequestInit).body as string)).toEqual({ paid: true });
   });
 
-  it('reverts and shows a message when the request fails', async () => {
+  it('keeps the pending state and shows an error when Save fails', async () => {
     const fetchMock = vi.fn((url: string, init?: RequestInit) =>
       Promise.resolve(
         init?.method === 'PUT'
@@ -57,10 +79,10 @@ describe('ExpenseDetailPage', () => {
     const user = userEvent.setup();
     renderDetail();
     await user.click(await screen.findByRole('checkbox', { name: 'Ben paid Asha' }));
-    expect(await screen.findByRole('alert')).toHaveTextContent(/reverted/);
-    await waitFor(() =>
-      expect(screen.getByRole('checkbox', { name: 'Ben paid Asha' })).not.toBeChecked(),
-    );
+    await user.click(screen.getByRole('button', { name: 'Save Ben' }));
+    expect(await screen.findByRole('alert')).toHaveTextContent('boom');
+    expect(screen.getByRole('checkbox', { name: 'Ben paid Asha' })).toBeChecked();
+    expect(screen.getByRole('button', { name: 'Save Ben' })).toBeInTheDocument();
   });
 
   it('shows a friendly message for an unknown expense', async () => {

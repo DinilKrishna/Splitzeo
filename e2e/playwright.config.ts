@@ -20,7 +20,8 @@ export default defineConfig({
   projects: [{ name: 'chromium', use: { ...devices['Desktop Chrome'] } }],
   webServer: [
     {
-      command: 'npx prisma migrate deploy --schema server/prisma/schema.prisma && npx tsx e2e/server.ts',
+      command:
+        'npx prisma migrate deploy --schema server/prisma/schema.prisma && npx tsx e2e/server.ts',
       cwd: '..',
       env: { DATABASE_URL: dbUrl, DATABASE_URL_UNPOOLED: directUrl, PORT: '4000' },
       port: 4000,

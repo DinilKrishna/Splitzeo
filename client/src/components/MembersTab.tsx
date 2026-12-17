@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react';
 import type { Group, Member } from '@splitzeo/shared';
 import { useAddMember, useDeleteMember, useRenameMember } from '../api/hooks';
 import { ApiError } from '../api/client';
-import { btnDanger, btnPrimary, btnSecondary, errorText, inputCls } from './ui';
+import { btnDanger, btnPrimary, btnSecondary, errorText, inputCls, section } from './ui';
 
 function messageFor(err: unknown): string {
   if (err instanceof ApiError) {
@@ -147,27 +147,27 @@ export function MembersTab({ group }: { group: Group }) {
   };
 
   return (
-    <section aria-label="Members" className="p-4">
+    <section aria-label="Members" className={section}>
       <ul className="space-y-2">
         {group.members.map((m) => (
           <MemberRow key={m.id} groupId={group.id} member={m} inUse={usedIds.has(m.id)} />
         ))}
       </ul>
-      <form onSubmit={submit} noValidate className="mt-4">
-        <label htmlFor="new-member" className="block text-sm font-medium">
+      <form onSubmit={submit} noValidate className="mt-3 rounded-2xl bg-tint p-3">
+        <label htmlFor="new-member" className="sr-only">
           Add a member
         </label>
-        <div className="mt-1 flex gap-2">
+        <div className="flex gap-2">
           <input
             id="new-member"
             className={inputCls}
             value={newName}
             maxLength={40}
-            placeholder="Name"
+            placeholder="Add a member, e.g. Priya"
             onChange={(e) => setNewName(e.target.value)}
           />
           <button type="submit" className={`${btnPrimary} shrink-0`} disabled={add.isPending}>
-            Add
+            <span aria-hidden="true">+ </span>Add
           </button>
         </div>
         {error && (
