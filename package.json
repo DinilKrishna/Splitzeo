@@ -1,0 +1,36 @@
+{
+  "name": "splitzeo",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "workspaces": [
+    "shared",
+    "server",
+    "client"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "dev:server": "npm run dev -w server",
+    "dev": "concurrently -k -n server,client -c cyan,magenta \"npm run dev:server\" \"npm run dev:client\"",
+    "build": "npm run build --workspaces --if-present",
+    "test": "npm test --workspaces --if-present",
+    "lint": "eslint .",
+    "format": "prettier --write .",
+    "test:e2e": "playwright test -c e2e/playwright.config.ts",
+    "dev:client": "npm run dev -w client",
+    "dev:lan": "concurrently -k -n server,client -c cyan,magenta \"npm run dev:server\" \"npm run dev -w client -- --host\""
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.0.0",
+    "@playwright/test": "^1.66.0",
+    "concurrently": "^9.2.5",
+    "eslint": "^9.0.0",
+    "fast-check": "^3.23.0",
+    "prettier": "^3.3.0",
+    "typescript": "^5.6.0",
+    "typescript-eslint": "^8.0.0",
+    "vitest": "^2.1.0"
+  }
+}
