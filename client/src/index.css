@@ -1,0 +1,50 @@
+@import 'tailwindcss';
+
+@theme {
+  --color-peach: #ffdbbb;
+  --color-peach-hover: #ffcda3;
+  --color-greige: #ccbeb1;
+  --color-mocha: #997e67;
+  --color-cocoa: #664930;
+  --color-cocoa-hover: #533a24;
+  --color-cocoa-active: #45301e;
+  --color-espresso: #3d2817;
+  --color-page: #fdf8f3;
+  --color-surface: #ffffff;
+  --color-field: #f5eee7;
+  --color-tint: #f3e6da;
+  --color-muted: #7a5c47;
+  --color-success: #3f5b2e;
+  --color-success-bg: #e4ebd6;
+  --color-danger: #8a2a1b;
+  --color-danger-hover: #74220f;
+  --color-danger-bg: #f6e3dc;
+  --color-warn-bg: #ffebd9;
+  --color-disabled-bg: #efe7df;
+  --color-disabled-fg: #7a6553;
+
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-xl: 20px;
+  --radius-2xl: 28px;
+  --radius-3xl: 32px;
+
+  --shadow-sm: 0 1px 3px rgb(61 40 23 / 0.08);
+  --shadow-md: 0 4px 14px rgb(61 40 23 / 0.1);
+  --shadow-lg: 0 12px 32px rgb(61 40 23 / 0.16);
+
+  --font-sans:
+    ui-rounded, 'SF Pro Rounded', Nunito, system-ui, -apple-system, 'Segoe UI', sans-serif;
+}
+
+:focus-visible {
+  outline: 3px solid #997e67;
+  outline-offset: 2px;
+  border-radius: 12px;
+}
+
+body {
+  background: var(--color-page);
+  color: var(--color-cocoa);
+}
