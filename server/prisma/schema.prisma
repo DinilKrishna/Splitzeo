@@ -1,0 +1,59 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model Group {
+  id        String    @id
+  name      String
+  createdAt DateTime  @default(now())
+  members   Member[]
+  expenses  Expense[]
+}
+
+model Member {
+  id       String  @id @default(cuid())
+  groupId  String
+  name     String
+  position Int
+  group    Group   @relation(fields: [groupId], references: [id], onDelete: Cascade)
+  paidOut  Expense[]
+  shares   Share[]
+
+  @@unique([groupId, name])
+}
+
+model Expense {
+  id          String   @id @default(cuid())
+  groupId     String
+  title       String
+  amountPaise Int
+  payerId     String
+  splitMode   String
+  date        DateTime
+  notes       String   @default("")
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  group       Group    @relation(fields: [groupId], references: [id], onDelete: Cascade)
+  payer       Member   @relation(fields: [payerId], references: [id], onDelete: Restrict)
+  shares      Share[]
+
+  @@index([groupId])
+}
+
+model Share {
+  expenseId   String
+  memberId    String
+  amountPaise Int
+  paid        Boolean   @default(false)
+  paidAt      DateTime?
+  expense     Expense   @relation(fields: [expenseId], references: [id], onDelete: Cascade)
+  member      Member    @relation(fields: [memberId], references: [id], onDelete: Restrict)
+
+  @@id([expenseId, memberId])
+  @@index([memberId])
+}
