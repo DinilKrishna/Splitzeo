@@ -20,6 +20,7 @@ import express, {
 import rateLimit from 'express-rate-limit';
 import { nanoid } from 'nanoid';
 import type { ZodType, ZodTypeDef } from 'zod';
+import { join } from 'node:path';
 import { AppError, errorBody, errorHandler, fromZod, validationError } from './errors';
 import {
   expenseInclude,
@@ -36,6 +37,8 @@ export interface AppOptions {
   rateLimit?: boolean | { general?: number; groupCreates?: number };
   /** Log requests with group ids redacted. */
   accessLog?: boolean;
+  /** Built client (client/dist). When set, the app serves it and falls back to index.html. */
+  staticDir?: string;
 }
 
 type Handler = (req: Request, res: Response) => Promise<void>;
@@ -376,6 +379,14 @@ export function createApp(opts: AppOptions): express.Express {
   app.use('/api', (_req, res) => {
     res.status(404).json(errorBody('NOT_FOUND', 'Route not found'));
   });
+  if (opts.staticDir) {
+    const dir = opts.staticDir;
+    app.use(express.static(dir, { index: 'index.html', maxAge: '1h' }));
+    // Single-page app: any non-API GET that is not a file returns index.html.
+    app.get(/^(?!\/api\/).*/, (_req, res) => {
+      res.sendFile(join(dir, 'index.html'));
+    });
+  }
   app.use(errorHandler);
   return app;
 }

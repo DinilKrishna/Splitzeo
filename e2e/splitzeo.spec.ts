@@ -83,7 +83,10 @@ test('ticking a paid checkbox updates the counter and the balances', async ({ pa
   await addEqualExpense(page, group.id, 'Hotel', '1000');
   await page.getByRole('link', { name: /Hotel/ }).click();
   await expect(page.getByText('0 of 2 paid · Rs 666.66 outstanding')).toBeVisible();
+  // Wait for the server to save the tick before reloading; the UI updates optimistically first.
+  const saved = page.waitForResponse((r) => r.request().method() === 'PUT' && r.url().includes('/paid'));
   await page.getByRole('checkbox', { name: 'Ben paid Asha' }).click();
+  expect((await saved).status()).toBe(200);
   await expect(page.getByText('1 of 2 paid · Rs 333.33 outstanding')).toBeVisible();
 
   await page.goto(`/g/${group.id}?tab=balances`);

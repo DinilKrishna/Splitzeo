@@ -1,12 +1,11 @@
 import { execSync } from 'node:child_process';
-import { mkdtempSync, rmSync } from 'node:fs';
-import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import type { PrismaClient } from '@prisma/client';
 import request from 'supertest';
 import type { Express } from 'express';
 import { createApp, type AppOptions } from '../src/app';
 import { createPrisma } from '../src/db';
+import { loadTestEnv, newSchemaName, unpooledTestUrl, withSchema } from './testDb';
 
 export interface TestCtx {
   app: Express;
@@ -14,23 +13,24 @@ export interface TestCtx {
   cleanup: () => Promise<void>;
 }
 
-/** Spins up an app on a fresh temporary SQLite database with migrations applied. */
+/** Spins up an app on its own Postgres schema (Neon test branch) with migrations applied. */
 export async function createTestApp(options: Partial<AppOptions> = {}): Promise<TestCtx> {
-  const dir = mkdtempSync(join(tmpdir(), 'splitzeo-test-'));
-  const url = `file:${join(dir, 'test.db')}`;
+  const schema = newSchemaName();
+  const url = withSchema(loadTestEnv(), schema);
+  const direct = withSchema(unpooledTestUrl(), schema);
   execSync('npx prisma migrate deploy', {
     cwd: join(__dirname, '..'),
-    env: { ...process.env, DATABASE_URL: url },
+    env: { ...process.env, DATABASE_URL: url, DATABASE_URL_UNPOOLED: direct },
     stdio: 'pipe',
   });
-  const prisma = await createPrisma(url);
+  const prisma = createPrisma(url);
   const app = createApp({ prisma, rateLimit: false, ...options });
   return {
     app,
     prisma,
     cleanup: async () => {
+      await prisma.$executeRawUnsafe(`DROP SCHEMA IF EXISTS "${schema}" CASCADE`);
       await prisma.$disconnect();
-      rmSync(dir, { recursive: true, force: true });
     },
   };
 }

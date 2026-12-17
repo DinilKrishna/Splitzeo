@@ -5,7 +5,7 @@ Split shared expenses with friends, in the style of Spliit. There are no account
 ## Stack
 
 - Client: Vite, React 19, TypeScript, React Router, TanStack Query, Tailwind CSS
-- Server: Express, TypeScript, Prisma with SQLite
+- Server: Express, TypeScript, Prisma with Postgres (Neon)
 - Shared: `@splitzeo/shared`, TypeScript source for money, split, balance and settle-up logic plus zod schemas
 - Tests: Vitest (+ React Testing Library, supertest, fast-check), Playwright (chromium) for end to end
 
@@ -31,9 +31,11 @@ source ~/.nvm/nvm.sh && nvm use
 
 ```
 npm install
-cp server/.env.example server/.env
-npm run db:migrate -w server      # creates server/prisma/dev.db
+cp server/.env.example server/.env   # set DATABASE_URL and DATABASE_URL_UNPOOLED to your Neon database
+npm run db:migrate -w server         # applies migrations to that database
 ```
+
+The database is Neon Postgres. `DATABASE_URL` is the pooled connection string the app uses; `DATABASE_URL_UNPOOLED` is the direct one Prisma uses for migrations. Both come from the Neon dashboard (Connect). Never commit real values; `.env`, `.env.local` and `.env.test` are git-ignored.
 
 ## Run in development
 
@@ -61,7 +63,7 @@ npx playwright install chromium   # once
 npm run test:e2e                  # end to end
 ```
 
-The e2e run starts its own server and client through Playwright's `webServer` (ports 4000 and 5173 must be free). It uses a fresh temporary SQLite database in the OS temp directory, migrated on each run, and never touches `dev.db`. The e2e server entry (`e2e/server.ts`) disables rate limiting. Reports go to `e2e/playwright-report` and `e2e/test-results`, which are git-ignored.
+The e2e run starts its own server and client through Playwright's `webServer` (ports 4000 and 5173 must be free). It reads `TEST_DATABASE_URL` and `TEST_DATABASE_URL_UNPOOLED` from `.env.test`, which point at a separate Neon `test` branch (never production). Each run creates its own Postgres schema there and drops it afterwards. The e2e server entry (`e2e/server.ts`) disables rate limiting. Reports go to `e2e/playwright-report` and `e2e/test-results`, which are git-ignored.
 
 ## Build and lint
 
@@ -74,7 +76,8 @@ npm run lint
 
 | Variable        | Default                 | Purpose             |
 | --------------- | ----------------------- | ------------------- |
-| `DATABASE_URL`  | `file:./dev.db`         | SQLite database     |
+| `DATABASE_URL`  | (required)              | Neon pooled URL    |
+| `DATABASE_URL_UNPOOLED` | (required)      | Neon direct URL, used for migrations |
 | `PORT`          | `4000`                  | API port            |
 | `CLIENT_ORIGIN` | `http://localhost:5173` | Allowed CORS origin |
 
