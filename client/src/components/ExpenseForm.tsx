@@ -6,7 +6,6 @@ import {
   orderByPosition,
   parseRupees,
   reconcileShares,
-  validateAdvanced,
   type Expense,
   type ExpenseInput,
   type Group,
@@ -98,32 +97,27 @@ export function ExpenseForm({ group, expense }: { group: Group; expense?: Expens
         shares = participants.map((id) => ({ memberId: id, amountPaise: eq[id] as number }));
       }
     } else {
-      const amounts: Record<string, number> = {};
+      let invalid = false;
+      const picked: ShareAmount[] = [];
       for (const id of participants) {
-        const v = parseRupees(advAmounts[id] ?? '');
-        amounts[id] = v ?? 0;
-        assigned += v ?? 0;
-      }
-      if (totalValid) {
-        if (validateAdvanced(total, amounts).ok) {
-          shares = participants.map((id) => ({ memberId: id, amountPaise: amounts[id] as number }));
+        const raw = (advAmounts[id] ?? '').trim();
+        if (raw === '') continue;
+        const v = parseRupees(raw);
+        if (v === null || v > MAX_EXPENSE_PAISE) invalid = true;
+        else if (v >= 1) {
+          picked.push({ memberId: id, amountPaise: v });
+          assigned += v;
         }
-      } else {
-        message = undefined;
       }
+      if (invalid) message = 'Enter amounts like 250 or 250.50 (up to 2 decimals).';
+      else if (assigned > MAX_EXPENSE_PAISE) {
+        message = `Total cannot be more than ${formatRs(MAX_EXPENSE_PAISE)}.`;
+      } else if (picked.length > 0) shares = picked;
     }
     return { shares, message, assigned };
   }, [mode, participants, advAmounts, total, totalValid]);
 
-  const remaining = totalValid ? total - split.assigned : 0;
-  const advSummary = (() => {
-    if (mode !== 'ADVANCED' || !totalValid) return null;
-    const head = `${formatRs(split.assigned)} of ${formatRs(total)} assigned`;
-    if (remaining === 0) return `${head} — Fully assigned`;
-    return remaining > 0
-      ? `${head} — ${formatRs(remaining)} remaining`
-      : `${head} — ${formatRs(-remaining)} over`;
-  })();
+  const advTotal = split.assigned;
 
   const resetPreview = useMemo(() => {
     if (!expense || !split.shares) return null;
@@ -146,7 +140,7 @@ export function ExpenseForm({ group, expense }: { group: Group; expense?: Expens
   const titleError = title.trim() === '' ? 'Enter a title.' : undefined;
   const canSave =
     titleError === undefined &&
-    totalValid &&
+    (mode === 'ADVANCED' || totalValid) &&
     split.shares !== null &&
     payerId !== '' &&
     date !== '';
@@ -174,6 +168,7 @@ export function ExpenseForm({ group, expense }: { group: Group; expense?: Expens
         Object.fromEntries(participants.map((id) => [id, formatRupeesInput(eq[id] as number)])),
       );
     }
+    if (next === 'EQUAL' && advTotal >= 1) setAmount(formatRupeesInput(advTotal));
     setMode(next);
   };
 
@@ -197,8 +192,10 @@ export function ExpenseForm({ group, expense }: { group: Group; expense?: Expens
 
   const submit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!canSave || !split.shares || total === null) return;
-    const base = { title: title.trim(), amountPaise: total, payerId, date, notes };
+    if (!canSave || !split.shares) return;
+    const amountPaise = mode === 'ADVANCED' ? advTotal : total;
+    if (amountPaise === null) return;
+    const base = { title: title.trim(), amountPaise, payerId, date, notes };
     const input: ExpenseInput =
       mode === 'EQUAL'
         ? { ...base, splitMode: 'EQUAL', participantIds: participants }
@@ -222,7 +219,7 @@ export function ExpenseForm({ group, expense }: { group: Group; expense?: Expens
   return (
     <form onSubmit={submit} noValidate className="space-y-5">
       <div className="grid gap-4 sm:grid-cols-2">
-        <div>
+        <div className={mode === 'ADVANCED' ? 'sm:col-span-2' : undefined}>
           <label htmlFor="exp-title" className="mb-1 block text-sm font-semibold">
             Title
           </label>
@@ -237,28 +234,30 @@ export function ExpenseForm({ group, expense }: { group: Group; expense?: Expens
           <FieldError id="exp-title-err" text={serverErrors.title} />
         </div>
 
-        <div>
-          <label htmlFor="exp-amount" className="mb-1 block text-sm font-semibold">
-            Amount
-          </label>
-          <div className="flex items-center gap-2">
-            <span aria-hidden="true" className="font-semibold text-cocoa">
-              Rs
-            </span>
-            <input
-              id="exp-amount"
-              className={inputCls}
-              inputMode="decimal"
-              autoComplete="off"
-              placeholder="0.00"
-              value={amount}
-              onChange={(e) => setAmount(e.target.value)}
-              aria-invalid={amountError ? true : undefined}
-              aria-describedby="exp-amount-err"
-            />
+        {mode === 'EQUAL' && (
+          <div>
+            <label htmlFor="exp-amount" className="mb-1 block text-sm font-semibold">
+              Amount
+            </label>
+            <div className="flex items-center gap-2">
+              <span aria-hidden="true" className="font-semibold text-cocoa">
+                Rs
+              </span>
+              <input
+                id="exp-amount"
+                className={inputCls}
+                inputMode="decimal"
+                autoComplete="off"
+                placeholder="0.00"
+                value={amount}
+                onChange={(e) => setAmount(e.target.value)}
+                aria-invalid={amountError ? true : undefined}
+                aria-describedby="exp-amount-err"
+              />
+            </div>
+            <FieldError id="exp-amount-err" text={amountError ?? serverErrors.amount} />
           </div>
-          <FieldError id="exp-amount-err" text={amountError ?? serverErrors.amount} />
-        </div>
+        )}
       </div>
 
       <div className="grid gap-4 sm:grid-cols-2">
@@ -380,6 +379,7 @@ export function ExpenseForm({ group, expense }: { group: Group; expense?: Expens
                     </span>
                     <input
                       aria-label={`Amount for ${m.name}`}
+                      placeholder="0.00"
                       className={`${inputCls} min-w-0 flex-1`}
                       inputMode="decimal"
                       autoComplete="off"
@@ -397,9 +397,9 @@ export function ExpenseForm({ group, expense }: { group: Group; expense?: Expens
             {split.message}
           </p>
         )}
-        {advSummary && (
-          <p role="status" className="mt-2 font-medium text-espresso">
-            {advSummary}
+        {mode === 'ADVANCED' && (
+          <p role="status" className="mt-2 rounded-2xl bg-tint p-3 font-semibold text-espresso">
+            Total {formatRs(advTotal)}
           </p>
         )}
         <FieldError id="exp-split-err" text={serverErrors.split} />

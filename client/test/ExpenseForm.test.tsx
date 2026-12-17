@@ -40,29 +40,52 @@ describe('ExpenseForm (new)', () => {
     expect(screen.getByRole('button', { name: 'Add expense' })).toBeDisabled();
   });
 
-  it('prefills advanced shares and reports remaining / over / fully assigned', async () => {
+  it('prefills advanced shares, hides the total input and sums the member amounts', async () => {
     const user = userEvent.setup();
     renderWithProviders(<ExpenseForm group={makeGroup()} />);
     await fill(user, 'Lunch', '100');
     await user.click(screen.getByRole('button', { name: 'Advanced' }));
+    expect(screen.queryByLabelText('Amount', { exact: true })).not.toBeInTheDocument();
     expect(screen.getByLabelText('Amount for Asha')).toHaveValue('33.34');
-    expect(
-      screen.getByText('Rs 100.00 of Rs 100.00 assigned — Fully assigned'),
-    ).toBeInTheDocument();
+    expect(screen.getByText('Total Rs 100.00')).toBeInTheDocument();
     const save = screen.getByRole('button', { name: 'Add expense' });
     expect(save).toBeEnabled();
 
     await user.clear(screen.getByLabelText('Amount for Ben'));
     await user.type(screen.getByLabelText('Amount for Ben'), '30');
-    expect(
-      screen.getByText(/Rs 96\.67 of Rs 100\.00 assigned — Rs 3\.33 remaining/),
-    ).toBeInTheDocument();
-    expect(save).toBeDisabled();
+    expect(screen.getByText('Total Rs 96.67')).toBeInTheDocument();
+    expect(save).toBeEnabled();
 
     await user.clear(screen.getByLabelText('Amount for Ben'));
-    await user.type(screen.getByLabelText('Amount for Ben'), '40');
-    expect(screen.getByText(/Rs 6\.67 over/)).toBeInTheDocument();
+    await user.type(screen.getByLabelText('Amount for Ben'), '1.234');
+    expect(screen.getByText(/up to 2 decimals/)).toBeInTheDocument();
     expect(save).toBeDisabled();
+
+    for (const n of ['Asha', 'Ben', 'Chai'])
+      await user.clear(screen.getByLabelText(`Amount for ${n}`));
+    expect(save).toBeDisabled();
+  });
+
+  it('posts the sum of member amounts as the total and restores it in Equal mode', async () => {
+    const fetchMock = vi.fn().mockResolvedValue(jsonResponse(201, { expense: {} }));
+    vi.stubGlobal('fetch', fetchMock);
+    const user = userEvent.setup();
+    renderWithProviders(<ExpenseForm group={makeGroup()} />);
+    await user.type(screen.getByLabelText('Title'), 'Dinner');
+    await user.click(screen.getByRole('button', { name: 'Advanced' }));
+    await user.type(screen.getByLabelText('Amount for Asha'), '50');
+    await user.type(screen.getByLabelText('Amount for Ben'), '30.50');
+    expect(screen.getByText('Total Rs 80.50')).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Equally' }));
+    expect(screen.getByLabelText('Amount', { exact: true })).toHaveValue('80.50');
+    await user.click(screen.getByRole('button', { name: 'Advanced' }));
+    await user.click(screen.getByRole('button', { name: 'Add expense' }));
+    await waitFor(() => expect(fetchMock).toHaveBeenCalled());
+    const [, init] = fetchMock.mock.calls[0] as [string, RequestInit];
+    expect(JSON.parse(init.body as string)).toMatchObject({
+      amountPaise: 8050,
+      splitMode: 'ADVANCED',
+    });
   });
 
   it('posts an equal expense and maps server field errors inline', async () => {

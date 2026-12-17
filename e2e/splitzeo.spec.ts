@@ -63,23 +63,16 @@ test('advanced split reports remaining, over and fully assigned', async ({ page,
   const group = await createGroup(request);
   await page.goto(`/g/${group.id}/expenses/new`);
   await page.getByLabel('Title').fill('Dinner');
-  await page.getByLabel('Amount', { exact: true }).fill('100');
   await page.getByRole('button', { name: 'Advanced' }).click();
+  await expect(page.getByLabel('Amount', { exact: true })).toHaveCount(0);
   const save = page.getByRole('button', { name: 'Add expense' });
-  await expect(page.getByText(/Fully assigned/)).toBeVisible();
+  await expect(save).toBeDisabled();
 
   await page.getByLabel('Amount for Asha').fill('50');
   await page.getByLabel('Amount for Ben').fill('30');
-  await page.getByLabel('Amount for Chai').fill('10');
-  await expect(page.getByText(/Rs 10\.00 remaining/)).toBeVisible();
-  await expect(save).toBeDisabled();
-
-  await page.getByLabel('Amount for Chai').fill('30');
-  await expect(page.getByText(/Rs 10\.00 over/)).toBeVisible();
-  await expect(save).toBeDisabled();
-
   await page.getByLabel('Amount for Chai').fill('20');
-  await expect(page.getByText(/Fully assigned/)).toBeVisible();
+  await expect(page.getByText('Total Rs 100.00')).toBeVisible();
+  await expect(save).toBeEnabled();
   await save.click();
   await expect(page.getByRole('link', { name: /Dinner/ })).toBeVisible();
 });

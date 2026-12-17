@@ -203,3 +203,4 @@ cocoa/white 8.2, white/cocoa-hover 10.5, cocoa/peach 6.3, cocoa/peach-hover 5.7,
 ### Tests
 
 - Client tests updated for the Save flow (pending tick, Cancel, Save persists, Save error) ; e2e paid tests click Save and wait for the response.
+- Advanced split has no total input: the total is the sum of the member amounts (shown as "Total Rs X"); the client sends that sum as amountPaise.
