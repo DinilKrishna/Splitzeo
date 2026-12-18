@@ -68,6 +68,16 @@ describe('expenseInput', () => {
     const eq = { ...base, splitMode: 'EQUAL', participantIds: ['a'] };
     expect(expenseInput.safeParse({ ...eq, date: '2026-02-30' }).success).toBe(false);
     expect(expenseInput.safeParse({ ...eq, date: '31/01/2026' }).success).toBe(false);
+  });
+
+  it('rejects expense dates in the future, allowing one day of timezone slack', () => {
+    const eq = { title: 'Lunch', amountPaise: 1000, payerId: 'a', participantIds: ['a'], splitMode: 'EQUAL' as const, notes: '' };
+    const day = (offsetDays: number) =>
+      new Date(Date.now() + offsetDays * 86_400_000).toISOString().slice(0, 10);
+    expect(expenseInput.safeParse({ ...eq, date: day(0) }).success).toBe(true);
+    expect(expenseInput.safeParse({ ...eq, date: day(1) }).success).toBe(true);
+    expect(expenseInput.safeParse({ ...eq, date: day(3) }).success).toBe(false);
+    expect(expenseInput.safeParse({ ...eq, date: '2030-01-15' }).success).toBe(false);
     expect(expenseInput.safeParse({ ...eq, title: '' }).success).toBe(false);
     expect(expenseInput.safeParse({ ...eq, notes: 'x'.repeat(501) }).success).toBe(false);
     expect(expenseInput.safeParse({ ...eq, participantIds: [] }).success).toBe(false);

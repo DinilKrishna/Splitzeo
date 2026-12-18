@@ -7,16 +7,16 @@ import { makeGroup, renderWithProviders } from './helpers';
 describe('BalancesTab', () => {
   it('lists transfers, net text and totals for unpaid shares', () => {
     renderWithProviders(<BalancesTab group={makeGroup()} />);
-    expect(screen.getByText(/Ben pays Asha/)).toHaveTextContent('Ben pays Asha Rs 5.00');
+    expect(screen.getByText(/Ben owes Asha/)).toHaveTextContent('Ben owes Asha Rs 5.00');
     const asha = screen.getByRole('row', { name: /Asha/ });
-    expect(within(asha).getByText('+Rs 5.00 owed')).toBeInTheDocument();
+    expect(within(asha).getByText('Gets back Rs 5.00')).toBeInTheDocument();
     expect(within(asha).getByText('Rs 10.00')).toBeInTheDocument();
     expect(within(asha).getByText('Rs 5.00')).toBeInTheDocument();
     const ben = screen.getByRole('row', { name: /Ben/ });
-    expect(within(ben).getByText('-Rs 5.00 owes')).toBeInTheDocument();
+    expect(within(ben).getByText('Owes Rs 5.00')).toBeInTheDocument();
     expect(screen.getByText('Total spent: Rs 10.00')).toBeInTheDocument();
-    expect(screen.getByText('Unpaid outstanding: Rs 5.00')).toBeInTheDocument();
-    expect(screen.getByText(/only unpaid shares/)).toBeInTheDocument();
+    expect(screen.getByText('Unpaid: Rs 5.00')).toBeInTheDocument();
+    expect(screen.getByText(/Only unpaid shares/)).toBeInTheDocument();
   });
 
   it('shows the settled state when every share is paid', () => {
@@ -24,8 +24,8 @@ describe('BalancesTab', () => {
     const e = g.expenses[0]!;
     e.shares = e.shares.map((s) => ({ ...s, paid: true }));
     renderWithProviders(<BalancesTab group={g} />);
-    expect(screen.getByText('All settled up')).toBeInTheDocument();
-    expect(screen.queryByText(/pays/)).not.toBeInTheDocument();
-    expect(screen.getByText('Unpaid outstanding: Rs 0.00')).toBeInTheDocument();
+    expect(screen.getByText('Everyone is settled up')).toBeInTheDocument();
+    expect(screen.queryByText(/owes/)).not.toBeInTheDocument();
+    expect(screen.getByText('Unpaid: Rs 0.00')).toBeInTheDocument();
   });
 });

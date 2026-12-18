@@ -31,7 +31,7 @@ export function ExpensesTab({ group }: { group: Group }) {
 
   const summary = (id: ExpenseFilter) => {
     if (id === 'UNPAID') {
-      return `${totals.UNPAID.count} · ${formatRs(totals.UNPAID.outstandingPaise)} outstanding`;
+      return `${totals.UNPAID.count} · ${formatRs(totals.UNPAID.outstandingPaise)}`;
     }
     return `${totals[id].count} · ${formatRs(totals[id].sumPaise)}`;
   };
@@ -48,14 +48,14 @@ export function ExpensesTab({ group }: { group: Group }) {
             type="button"
             aria-pressed={filter === f.id}
             onClick={() => setFilter(f.id)}
-            className={`min-h-11 rounded-2xl px-2 py-1.5 text-left text-xs leading-tight transition-colors sm:px-3 ${
+            className={`flex min-h-16 flex-col items-start justify-center gap-0.5 rounded-2xl px-3 py-2 text-left leading-snug transition-colors ${
               filter === f.id
                 ? 'bg-peach text-espresso shadow-sm'
                 : 'bg-tint text-cocoa hover:bg-peach/60'
             }`}
           >
-            <span className="block text-xs font-semibold">{f.label}</span>
-            <span className="block">{summary(f.id)}</span>
+            <span className="text-sm font-semibold">{f.label}</span>
+            <span className="text-xs">{summary(f.id)}</span>
           </button>
         ))}
       </div>

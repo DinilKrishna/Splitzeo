@@ -24,7 +24,7 @@ describe('ExpenseDetailPage', () => {
     expect(await screen.findByRole('heading', { name: 'Dinner' })).toBeInTheDocument();
     expect(screen.getByText('Paid (Asha)')).toBeInTheDocument();
     expect(screen.getByRole('checkbox', { name: 'Ben paid Asha' })).not.toBeChecked();
-    expect(screen.getByText('0 of 1 paid · Rs 5.00 outstanding')).toBeInTheDocument();
+    expect(screen.getByText('0 of 1 paid · Rs 5.00 left')).toBeInTheDocument();
   });
 
   it('shows a pending tick with Save and Cancel, and keeps the saved counter', async () => {
@@ -37,7 +37,7 @@ describe('ExpenseDetailPage', () => {
     await user.click(box);
     expect(box).toBeChecked();
     expect(screen.getByRole('button', { name: 'Save Ben' })).toBeInTheDocument();
-    expect(screen.getByText('0 of 1 paid · Rs 5.00 outstanding')).toBeInTheDocument();
+    expect(screen.getByText('0 of 1 paid · Rs 5.00 left')).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: 'Cancel Ben' }));
     expect(box).not.toBeChecked();
     expect(screen.queryByRole('button', { name: 'Save Ben' })).not.toBeInTheDocument();

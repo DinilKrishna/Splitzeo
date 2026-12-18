@@ -22,6 +22,13 @@ const isRealDate = (s: string) => {
   return !Number.isNaN(d.getTime()) && d.toISOString().slice(0, 10) === s;
 };
 
+// Expenses cannot be dated in the future. One day of slack covers users ahead of UTC
+// (e.g. India early morning, when UTC is still the previous day).
+const isNotFuture = (s: string, now: Date = new Date()) => {
+  const maxDay = new Date(now.getTime() + 24 * 60 * 60 * 1000).toISOString().slice(0, 10);
+  return s <= maxDay;
+};
+
 const expenseBase = {
   title: z.string().trim().min(1).max(100),
   amountPaise: z.number().int().min(1).max(MAX_EXPENSE_PAISE),
@@ -29,7 +36,8 @@ const expenseBase = {
   date: z
     .string()
     .regex(/^\d{4}-\d{2}-\d{2}$/)
-    .refine(isRealDate, { message: 'Invalid date' }),
+    .refine(isRealDate, { message: 'Invalid date' })
+    .refine((s) => isNotFuture(s), { message: 'Date cannot be in the future' }),
   notes: z.string().max(500).default(''),
 };
 

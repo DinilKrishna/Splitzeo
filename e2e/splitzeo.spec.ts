@@ -81,15 +81,15 @@ test('ticking a paid checkbox updates the counter and the balances', async ({ pa
   const group = await createGroup(request);
   await addEqualExpense(page, group.id, 'Hotel', '1000');
   await page.getByRole('link', { name: /Hotel/ }).click();
-  await expect(page.getByText('0 of 2 paid · Rs 666.66 outstanding')).toBeVisible();
+  await expect(page.getByText('0 of 2 paid · Rs 666.66 left')).toBeVisible();
   await page.getByRole('checkbox', { name: 'Ben paid Asha' }).click();
   await savePaid(page, 'Ben');
-  await expect(page.getByText('1 of 2 paid · Rs 333.33 outstanding')).toBeVisible();
+  await expect(page.getByText('1 of 2 paid · Rs 333.33 left')).toBeVisible();
 
   await page.goto(`/g/${group.id}?tab=balances`);
-  await expect(page.getByText('Chai pays Asha Rs 333.33')).toBeVisible();
-  await expect(page.getByRole('row', { name: /Asha/ })).toContainText('+Rs 333.33 owed');
-  await expect(page.getByRole('row', { name: /Chai/ })).toContainText('-Rs 333.33 owes');
+  await expect(page.getByText('Chai owes Asha Rs 333.33')).toBeVisible();
+  await expect(page.getByRole('row', { name: /Asha/ })).toContainText('Gets back Rs 333.33');
+  await expect(page.getByRole('row', { name: /Chai/ })).toContainText('Owes Rs 333.33');
 });
 
 test('editing an expense previews which paid shares reset', async ({ page, request }) => {

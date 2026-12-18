@@ -179,7 +179,7 @@ function Detail({ group, expense }: { group: Group; expense: Expense }) {
             </tbody>
           </table>
           <p className="mt-3 font-medium text-espresso">
-            {paid} of {total} paid · {formatRs(outstanding)} outstanding
+            {paid} of {total} paid · {formatRs(outstanding)} left
           </p>
         </section>
       </main>

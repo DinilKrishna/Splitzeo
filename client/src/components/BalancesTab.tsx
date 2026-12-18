@@ -10,9 +10,9 @@ import { formatRs } from '../lib/format';
 import { section } from './ui';
 
 function netText(p: number): string {
-  if (p > 0) return `+${formatRs(p)} owed`;
-  if (p < 0) return `-${formatRs(-p)} owes`;
-  return 'Settled';
+  if (p > 0) return `Gets back ${formatRs(p)}`;
+  if (p < 0) return `Owes ${formatRs(-p)}`;
+  return 'Settled up';
 }
 
 export function BalancesTab({ group }: { group: Group }) {
@@ -41,12 +41,12 @@ export function BalancesTab({ group }: { group: Group }) {
           Settle up
         </h2>
         {transfers.length === 0 ? (
-          <p className="mt-1 text-cocoa">All settled up</p>
+          <p className="mt-1 text-cocoa">Everyone is settled up</p>
         ) : (
           <ul className="mt-1 space-y-1">
             {transfers.map((t) => (
               <li key={`${t.fromMemberId}-${t.toMemberId}`}>
-                {name(t.fromMemberId)} pays {name(t.toMemberId)}{' '}
+                {name(t.fromMemberId)} owes {name(t.toMemberId)}{' '}
                 <span className="font-semibold">{formatRs(t.amountPaise)}</span>
               </li>
             ))}
@@ -59,7 +59,7 @@ export function BalancesTab({ group }: { group: Group }) {
           Group totals
         </h2>
         <p className="mt-1">Total spent: {formatRs(groupTotals.all)}</p>
-        <p>Unpaid outstanding: {formatRs(groupTotals.unpaidOutstanding)}</p>
+        <p>Unpaid: {formatRs(groupTotals.unpaidOutstanding)}</p>
       </section>
       <section aria-labelledby="members-h" className={`${section} lg:col-span-2`}>
         <h2 id="members-h" className="mb-1 font-semibold">
@@ -73,13 +73,13 @@ export function BalancesTab({ group }: { group: Group }) {
                   Member
                 </th>
                 <th scope="col" className="py-1 pr-2 text-right">
-                  Total paid
+                  Paid
                 </th>
                 <th scope="col" className="py-1 pr-2 text-right">
-                  Total share
+                  Share
                 </th>
                 <th scope="col" className="py-1 text-right">
-                  Net
+                  Balance
                 </th>
               </tr>
             </thead>
@@ -98,7 +98,7 @@ export function BalancesTab({ group }: { group: Group }) {
           </table>
         </div>
         <p className="mt-2 text-sm text-muted">
-          Net counts only unpaid shares. Shares marked paid are already settled.
+          Only unpaid shares count toward balances.
         </p>
       </section>
     </div>

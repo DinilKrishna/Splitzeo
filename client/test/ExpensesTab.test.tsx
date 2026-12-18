@@ -27,11 +27,11 @@ function group() {
 }
 
 describe('ExpensesTab', () => {
-  it('shows counts, sums and outstanding on the sub-tabs', () => {
+  it('shows counts and unpaid sums on the sub-tabs', () => {
     renderWithProviders(<ExpensesTab group={group()} />);
     expect(screen.getByRole('button', { name: /^All\s*2 · Rs 40\.00$/ })).toBeInTheDocument();
     expect(
-      screen.getByRole('button', { name: /^Unpaid\s*1 · Rs 5\.00 outstanding$/ }),
+      screen.getByRole('button', { name: /^Unpaid\s*1 · Rs 5\.00$/ }),
     ).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /^Paid\s*1 · Rs 30\.00$/ })).toBeInTheDocument();
   });
